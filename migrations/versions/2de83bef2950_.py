@@ -1,8 +1,8 @@
 """empty message
 
-Revision ID: cc0090f125c1
+Revision ID: 2de83bef2950
 Revises: 
-Create Date: 2026-03-09 19:43:32.542961
+Create Date: 2026-03-11 06:01:37.540999
 
 """
 from typing import Sequence, Union
@@ -12,7 +12,7 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision: str = 'cc0090f125c1'
+revision: str = '2de83bef2950'
 down_revision: Union[str, Sequence[str], None] = None
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
@@ -31,9 +31,22 @@ def upgrade() -> None:
     sa.Column('first_name', sa.String(length=50), nullable=False),
     sa.Column('last_name', sa.String(length=50), nullable=False),
     sa.Column('username', sa.String(length=50), nullable=False),
+    sa.Column('email', sa.String(), nullable=False),
+    sa.Column('password', sa.String(), nullable=False),
     sa.Column('phone_number', sa.String(), nullable=False),
     sa.Column('user_role', sa.Enum('client', 'owner', 'courier', name='rolechoices'), nullable=False),
     sa.Column('date_register', sa.Date(), nullable=False),
+    sa.PrimaryKeyConstraint('id'),
+    sa.UniqueConstraint('email'),
+    sa.UniqueConstraint('password'),
+    sa.UniqueConstraint('username')
+    )
+    op.create_table('refresh_token',
+    sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
+    sa.Column('user_id', sa.Integer(), nullable=False),
+    sa.Column('token', sa.String(), nullable=False),
+    sa.Column('created_date', sa.DateTime(), nullable=False),
+    sa.ForeignKeyConstraint(['user_id'], ['users.id'], ),
     sa.PrimaryKeyConstraint('id')
     )
     op.create_table('store',
@@ -120,6 +133,7 @@ def downgrade() -> None:
     op.drop_table('contact')
     op.drop_table('address')
     op.drop_table('store')
+    op.drop_table('refresh_token')
     op.drop_table('users')
     op.drop_table('category')
     # ### end Alembic commands ###

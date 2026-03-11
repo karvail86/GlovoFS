@@ -45,7 +45,7 @@ class RefreshToken(Base):
     __tablename__ = 'refresh_token'
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    user_id: Mapped[int] = mapped_column(ForeignKey('profile.id'))
+    user_id: Mapped[int] = mapped_column(ForeignKey('users.id'))
     token_user: Mapped[UserProfile] = relationship(UserProfile, back_populates='user_token')
     token: Mapped[str] = mapped_column(String)
     created_date: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
